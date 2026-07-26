@@ -1,0 +1,8 @@
+from fastapi import APIRouter
+from app.api.v1.endpoints import upload, reconcile
+
+api_router = APIRouter()
+
+# Include endpoint routers here
+api_router.include_router(upload.router, prefix="/upload", tags=["Upload & Ingestion"])
+api_router.include_router(reconcile.router, prefix="/reconcile", tags=["Reconciliation"])
