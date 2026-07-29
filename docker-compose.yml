@@ -30,9 +30,33 @@ services:
     environment:
       - DATABASE_URL=postgresql://sentinel_user:sentinel_password@db:5432/sentinel_production
       - SECRET_KEY=super-secret-key-for-aes-encryption-must-be-32-bytes-long!
+      - REDIS_URL=redis://redis:6379/0
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_started
+
+  redis:
+    image: redis:7-alpine
+    container_name: sentinel_redis
+    ports:
+      - "6379:6379"
+
+  worker:
+    build: .
+    container_name: sentinel_worker
+    command: celery -A app.infrastructure.celery_app.celery_app worker --loglevel=info
+    volumes:
+      - .:/code
+    environment:
+      - DATABASE_URL=postgresql://sentinel_user:sentinel_password@db:5432/sentinel_production
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
 
 volumes:
   postgres_data:

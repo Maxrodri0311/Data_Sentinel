@@ -11,9 +11,7 @@ from slowapi.errors import RateLimitExceeded
 # Import the main API router
 from app.api.v1.api import api_router
 from app.infrastructure.ml.risk_model import risk_model
-
-# We can use a ContextVar to store the correlation_id for the current request
-correlation_id_ctx_var: ContextVar[str] = ContextVar("correlation_id", default="")
+from app.infrastructure.logging.logger import correlation_id_ctx_var
 
 # Setup Rate Limiter
 limiter = Limiter(key_func=get_remote_address, default_limits=["10/minute"])
