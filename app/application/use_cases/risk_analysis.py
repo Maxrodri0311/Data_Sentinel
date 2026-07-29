@@ -1,4 +1,5 @@
 from app.infrastructure.ml.risk_model import risk_model
+from app.core.config import settings
 import logging
 
 logger = logging.getLogger(__name__)
@@ -15,18 +16,18 @@ def evaluate_transaction_risk(transaction_data: dict) -> dict:
     cross_border = transaction_data.get("cross_border", 0)
     
     # 1. HARD RULES
-    if amount > 1_000_000:
+    if amount > settings.MAX_TRANSACTION_AMOUNT:
         return {
             "risk_score": 100.0,
             "is_anomaly": True,
-            "narrative": "ALTO RIESGO (100.0/100). Regla DURA activada: Monto excede límite máximo permitido (1M).",
+            "narrative": f"ALTO RIESGO (100.0/100). Regla DURA activada: Monto excede límite máximo permitido ({settings.MAX_TRANSACTION_AMOUNT}).",
             "shap_top_feature": None
         }
-    if velocity_1h > 50:
+    if velocity_1h > settings.MAX_TRANSACTION_VELOCITY:
         return {
             "risk_score": 90.0,
             "is_anomaly": True,
-            "narrative": "ALTO RIESGO (90.0/100). Regla DURA activada: Alta frecuencia de transacciones (Velocity).",
+            "narrative": f"ALTO RIESGO (90.0/100). Regla DURA activada: Alta frecuencia de transacciones (>{settings.MAX_TRANSACTION_VELOCITY}).",
             "shap_top_feature": None
         }
         

@@ -4,6 +4,10 @@ from sklearn.ensemble import IsolationForest
 import shap
 import logging
 
+import os
+import joblib
+from app.core.config import settings
+
 logger = logging.getLogger(__name__)
 
 class RiskModelSingleton:
@@ -20,41 +24,22 @@ class RiskModelSingleton:
             cls._instance.feature_names = ["amount", "hour_of_day", "velocity_1h", "cross_border"]
         return cls._instance
 
-    def train_mock_model(self):
+    def load_model(self):
         """
-        Trains an Isolation Forest model using synthetic data for the MVP.
-        In a production scenario, this would load a pre-trained .pkl file from S3/GCS.
+        Loads the pre-trained Isolation Forest model and SHAP explainer from disk.
         """
-        logger.info("Initializing RiskModelSingleton: Training mock Isolation Forest...")
+        logger.info("Initializing RiskModelSingleton: Loading Isolation Forest...")
         
-        # Generate synthetic normal transactions
-        np.random.seed(42)
-        normal_data = pd.DataFrame({
-            "amount": np.random.normal(loc=150.0, scale=50.0, size=1000),
-            "hour_of_day": np.random.randint(8, 20, size=1000),
-            "velocity_1h": np.random.poisson(lam=2, size=1000),
-            "cross_border": np.random.choice([0, 1], size=1000, p=[0.95, 0.05])
-        })
-        
-        # Generate synthetic anomalous transactions (fraud patterns)
-        fraud_data = pd.DataFrame({
-            "amount": np.random.uniform(5000.0, 20000.0, size=50),
-            "hour_of_day": np.random.choice([2, 3, 4], size=50),
-            "velocity_1h": np.random.poisson(lam=15, size=50),
-            "cross_border": np.ones(50)
-        })
-        
-        # Train model
-        train_df = pd.concat([normal_data, fraud_data], ignore_index=True)
-        
-        self.model = IsolationForest(contamination=0.05, random_state=42)
-        self.model.fit(train_df)
-        
-        # Initialize SHAP Explainer
-        # Isolation Forest is a tree-based model, so TreeExplainer works well
-        self.explainer = shap.TreeExplainer(self.model)
-        
-        logger.info("Mock model trained and SHAP Explainer initialized successfully.")
+        if not os.path.exists(settings.ML_MODEL_PATH) or not os.path.exists(settings.ML_EXPLAINER_PATH):
+            logger.warning("ML Models not found on disk. Run scripts/train_model.py first. ML predictions will fail.")
+            return
+
+        try:
+            self.model = joblib.load(settings.ML_MODEL_PATH)
+            self.explainer = joblib.load(settings.ML_EXPLAINER_PATH)
+            logger.info("ML Model and SHAP Explainer loaded successfully.")
+        except Exception as e:
+            logger.error(f"Failed to load ML models: {e}")
 
     def predict_risk(self, amount: float, hour_of_day: int, velocity_1h: int, cross_border: int) -> dict:
         """

@@ -16,10 +16,12 @@ from app.infrastructure.logging.logger import correlation_id_ctx_var
 # Setup Rate Limiter
 limiter = Limiter(key_func=get_remote_address, default_limits=["10/minute"])
 
+from fastapi.responses import JSONResponse
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Load ML Model as Singleton on startup
-    risk_model.train_mock_model()
+    # Load ML Model as Singleton on startup from disk
+    risk_model.load_model()
     yield
     # Cleanup on shutdown
     pass
@@ -30,6 +32,24 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    """
+    Global exception handler to return RFC 7807 Problem Details for HTTP APIs.
+    Hides internal stack traces from the client.
+    """
+    return JSONResponse(
+        status_code=500,
+        content={
+            "type": "about:blank",
+            "title": "Internal Server Error",
+            "status": 500,
+            "detail": "An unexpected error occurred processing your request.",
+            "instance": request.url.path,
+            "correlation_id": correlation_id_ctx_var.get()
+        }
+    )
 
 # Apply Rate Limiter
 app.state.limiter = limiter

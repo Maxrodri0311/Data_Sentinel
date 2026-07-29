@@ -2,7 +2,13 @@ import time
 from app.infrastructure.celery_app import celery_app
 from app.infrastructure.logging.logger import logger
 
-@celery_app.task(bind=True, name="generate_risk_report")
+@celery_app.task(
+    bind=True, 
+    name="generate_risk_report",
+    autoretry_for=(Exception,),
+    retry_kwargs={'max_retries': 3},
+    retry_backoff=True
+)
 def generate_risk_report(self, run_id: str, admin_email: str):
     """
     Simulates a long-running report generation task.
