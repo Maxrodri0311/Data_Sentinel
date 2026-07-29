@@ -3,12 +3,14 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from contextvars import ContextVar
 
+from contextlib import asynccontextmanager
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 
 # Import the main API router
 from app.api.v1.api import api_router
+from app.infrastructure.ml.risk_model import risk_model
 
 # We can use a ContextVar to store the correlation_id for the current request
 correlation_id_ctx_var: ContextVar[str] = ContextVar("correlation_id", default="")
@@ -16,10 +18,19 @@ correlation_id_ctx_var: ContextVar[str] = ContextVar("correlation_id", default="
 # Setup Rate Limiter
 limiter = Limiter(key_func=get_remote_address, default_limits=["10/minute"])
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Load ML Model as Singleton on startup
+    risk_model.train_mock_model()
+    yield
+    # Cleanup on shutdown
+    pass
+
 app = FastAPI(
     title="Data Sentinel",
     description="Enterprise Data Quality & Security Pipeline",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 # Apply Rate Limiter
