@@ -1,21 +1,27 @@
+import asyncio
+import logging
+from concurrent.futures import ProcessPoolExecutor
 from app.infrastructure.ml.risk_model import risk_model
 from app.core.config import settings
-import logging
 
 logger = logging.getLogger(__name__)
 
-def evaluate_transaction_risk(transaction_data: dict) -> dict:
+# Executor pool dimensionado según la CPU para cargas ML pesadas, previniendo
+# el bloqueo del Event Loop en operaciones CPU-bound (IsolationForest).
+_ml_executor = ProcessPoolExecutor(max_workers=2)
+
+async def evaluate_transaction_risk(transaction_data: dict) -> dict:
     """
-    Hybrid Risk Engine:
-    1. Hard Rules (Deterministic)
-    2. ML Isolation Forest (Behavioral)
+    Motor de Riesgo Híbrido Asíncrono:
+    Delega el cálculo matemático a un pool de procesos para garantizar
+    la alta disponibilidad y concurrencia del Event Loop.
     """
     amount = transaction_data.get("amount", 0)
     hour_of_day = transaction_data.get("hour_of_day", 12)
     velocity_1h = transaction_data.get("velocity_1h", 0)
     cross_border = transaction_data.get("cross_border", 0)
     
-    # 1. HARD RULES
+    # 1. REGLAS DURAS (O(1) - Ejecución directa en el Event Loop)
     if amount > settings.MAX_TRANSACTION_AMOUNT:
         return {
             "risk_score": 100.0,
@@ -31,18 +37,18 @@ def evaluate_transaction_risk(transaction_data: dict) -> dict:
             "shap_top_feature": None
         }
         
-    # 2. ML MODEL (Isolation Forest + SHAP)
+    # 2. MODELO ML (CPU-bound - Offload al ProcessPoolExecutor)
     try:
-        ml_result = risk_model.predict_risk(
-            amount=amount, 
-            hour_of_day=hour_of_day, 
-            velocity_1h=velocity_1h, 
-            cross_border=cross_border
+        loop = asyncio.get_running_loop()
+        ml_result = await loop.run_in_executor(
+            _ml_executor,
+            risk_model.predict_risk,
+            amount, hour_of_day, velocity_1h, cross_border
         )
         return ml_result
     except Exception as e:
-        logger.error(f"Error calling ML model: {e}")
-        # Fallback in case ML fails
+        logger.error(f"Fallo crítico en sub-proceso de ML: {e}")
+        # Degradación controlada (Fallback)
         return {
             "risk_score": 0.0,
             "is_anomaly": False,
