@@ -1,8 +1,15 @@
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
-    # API Config
-    API_KEY: str = "sentinel-secret-key"
+    # Vault MCP Simulated Secrets (Zero-Trust)
+    # Credenciales nunca deben estar hardcodeadas. Se inyectan vía ENV o Vault Provider.
+    API_KEY: SecretStr
+    DATABASE_URL: SecretStr
+    
+    # Event-Driven Config (Redpanda MCP)
+    REDPANDA_BROKERS: str = "localhost:9092"
+    RISK_TOPIC: str = "risk-evaluations"
     
     # Risk Config
     MAX_TRANSACTION_AMOUNT: float = 1_000_000.0

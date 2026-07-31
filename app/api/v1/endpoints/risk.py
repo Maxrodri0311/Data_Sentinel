@@ -13,7 +13,7 @@ class RiskAnalysisRequest(BaseModel):
 @router.post("/analyze")
 async def analyze_risk(req: RiskAnalysisRequest):
     """
-    Analyzes transaction risk using the Hybrid Engine (Hard Rules + Isolation Forest).
+    Endpoint de análisis de riesgo delegado a ProcessPoolExecutor.
     """
-    result = evaluate_transaction_risk(req.model_dump())
+    result = await evaluate_transaction_risk(req.model_dump())
     return result

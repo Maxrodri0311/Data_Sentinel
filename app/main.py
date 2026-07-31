@@ -36,8 +36,8 @@ app = FastAPI(
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     """
-    Global exception handler to return RFC 7807 Problem Details for HTTP APIs.
-    Hides internal stack traces from the client.
+    Manejador global de excepciones (RFC 7807 Problem Details).
+    Previene el volcado de Stack Traces (Fuga de información).
     """
     return JSONResponse(
         status_code=500,
@@ -45,9 +45,31 @@ async def global_exception_handler(request: Request, exc: Exception):
             "type": "about:blank",
             "title": "Internal Server Error",
             "status": 500,
-            "detail": "An unexpected error occurred processing your request.",
+            "detail": "Ha ocurrido un error inesperado. Consulte el Trace ID.",
             "instance": request.url.path,
-            "correlation_id": correlation_id_ctx_var.get()
+            "trace_id": correlation_id_ctx_var.get()
+        }
+    )
+
+from fastapi.exceptions import RequestValidationError
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    """
+    Validación estricta de fronteras (RFC 7807). 
+    Rechazo seguro de payloads malformados/ataques.
+    """
+    errors = [{"loc": " -> ".join([str(x) for x in err["loc"]]), "msg": err["msg"]} for err in exc.errors()]
+    return JSONResponse(
+        status_code=422,
+        content={
+            "type": "about:blank",
+            "title": "Unprocessable Entity",
+            "status": 422,
+            "detail": "El payload no cumple con el esquema estricto (Zero-Trust).",
+            "instance": request.url.path,
+            "trace_id": correlation_id_ctx_var.get(),
+            "validation_errors": errors
         }
     )
 
