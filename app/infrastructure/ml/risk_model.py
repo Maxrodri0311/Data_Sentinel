@@ -1,7 +1,10 @@
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
-import shap
+try:
+    import shap
+except ImportError:
+    shap = None
 import logging
 
 import os

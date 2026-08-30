@@ -1,0 +1,50 @@
+/* DATA SENTINEL GLASSMORPHISM DARK THEME */
+:root {
+    --bg-main: #030712;
+    --card-bg: rgba(11, 15, 25, 0.8);
+}
+
+body {
+    background-color: var(--bg-main);
+    background-image: 
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.08) 0%, transparent 60%),
+        radial-gradient(circle at 100% 50%, rgba(56, 189, 248, 0.04) 0%, transparent 40%);
+    background-attachment: fixed;
+}
+
+.glass-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+}
+
+.tab-button {
+    color: #94a3b8;
+    background: transparent;
+    border: 1px solid transparent;
+}
+
+.tab-button:hover {
+    color: #f8fafc;
+    background: rgba(30, 41, 59, 0.6);
+}
+
+.tab-button.active {
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.35);
+    box-shadow: 0 0 15px -3px rgba(16, 185, 129, 0.2);
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #030712;
+}
+::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 4px;
+}

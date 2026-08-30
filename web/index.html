@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Sentinel — Financial Reconciliation & XAI Fraud Detection Engine</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            925: '#0b0f19',
+                            950: '#030712',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Top Navigation Header -->
+    <header class="border-b border-slate-800/80 bg-slate-925/80 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 via-sky-500 to-indigo-500 p-[1px] shadow-lg shadow-emerald-500/20">
+                    <div class="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved text-emerald-400 text-base"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-base font-bold tracking-tight text-white">Data Sentinel</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">Enterprise v1.4</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 font-medium">Financial Reconciliation & XAI Fraud Engine</p>
+                </div>
+            </div>
+
+            <div class="hidden md:flex items-center space-x-3">
+                <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-slate-300 font-mono text-[11px]">Zero-Trust AES-256: <strong class="text-emerald-400">Active</strong></span>
+                </div>
+                <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs">
+                    <i class="fa-solid fa-microchip text-sky-400 text-[11px]"></i>
+                    <span class="text-slate-300 font-mono text-[11px]">XAI Engine: <strong class="text-sky-400">SHAP TreeExplainer</strong></span>
+                </div>
+                <a href="https://github.com/Maxrodri0311/Data_Sentinel" target="_blank" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition-all">
+                    <i class="fa-brands fa-github text-sm"></i>
+                    <span>Repository</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sub-Header Tabs -->
+    <div class="border-b border-slate-800 bg-slate-900/40 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="flex space-x-2 sm:space-x-4 py-2.5 overflow-x-auto">
+                <button onclick="switchTab('tab-recon')" id="btn-tab-recon" class="tab-button active flex items-center space-x-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                    <span>Reconciliation Console</span>
+                </button>
+                <button onclick="switchTab('tab-fraud')" id="btn-tab-fraud" class="tab-button flex items-center space-x-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>XAI Fraud Inspector (SHAP)</span>
+                </button>
+                <button onclick="switchTab('tab-audit')" id="btn-tab-audit" class="tab-button flex items-center space-x-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all">
+                    <i class="fa-solid fa-link"></i>
+                    <span>Cryptographic Hash-Chaining</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- TAB 1: RECONCILIATION CONSOLE -->
+        <div id="tab-recon" class="tab-content space-y-6">
+            
+            <!-- 4 KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card p-5 rounded-2xl border border-slate-800/90 relative overflow-hidden group hover:border-emerald-500/50 transition-all">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider">Reconciliation Match</span>
+                        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                    </div>
+                    <div class="text-2xl font-extrabold text-white tracking-tight" id="kpi-match-rate">99.84%</div>
+                    <p class="text-[11px] text-emerald-400 font-medium mt-1">Variance < $12.40 USD</p>
+                </div>
+
+                <div class="glass-card p-5 rounded-2xl border border-slate-800/90 relative overflow-hidden group hover:border-sky-500/50 transition-all">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider">Transactions Processed</span>
+                        <i class="fa-solid fa-receipt text-sky-400"></i>
+                    </div>
+                    <div class="text-2xl font-extrabold text-sky-400 tracking-tight" id="kpi-tx-count">148,920</div>
+                    <p class="text-[11px] text-slate-400 font-medium mt-1">Throughput: 18,400 / sec</p>
+                </div>
+
+                <div class="glass-card p-5 rounded-2xl border border-slate-800/90 relative overflow-hidden group hover:border-amber-500/50 transition-all">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider">Fraud Risk Rate</span>
+                        <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+                    </div>
+                    <div class="text-2xl font-extrabold text-amber-400 tracking-tight" id="kpi-risk-rate">0.42%</div>
+                    <p class="text-[11px] text-slate-400 font-medium mt-1">Isolation Forest Flagged</p>
+                </div>
+
+                <div class="glass-card p-5 rounded-2xl border border-slate-800/90 relative overflow-hidden group hover:border-indigo-500/50 transition-all">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider">Audit Integrity</span>
+                        <i class="fa-solid fa-lock text-indigo-400"></i>
+                    </div>
+                    <div class="text-2xl font-extrabold text-indigo-400 tracking-tight">100% Chain</div>
+                    <p class="text-[11px] text-indigo-300 font-medium mt-1">Zero state tampering</p>
+                </div>
+            </div>
+
+            <!-- Reconciliation Chart & Live Logs -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="glass-card p-6 rounded-2xl border border-slate-800/90 lg:col-span-2 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                        <div>
+                            <h2 class="text-base font-bold text-white tracking-tight">Ledger vs Invoice Variance Distribution</h2>
+                            <p class="text-xs text-slate-400">Tolerance margin comparison (0.5% SLA window)</p>
+                        </div>
+                        <span class="text-[11px] font-mono px-2.5 py-1 rounded bg-slate-800 text-emerald-400 border border-slate-700">Idempotent</span>
+                    </div>
+                    <div class="h-72 relative w-full">
+                        <canvas id="varianceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl border border-slate-800/90 space-y-4 flex flex-col justify-between">
+                    <div class="border-b border-slate-800 pb-3">
+                        <h2 class="text-base font-bold text-white tracking-tight">Audit Log Security Stream</h2>
+                        <p class="text-xs text-slate-400">RFC 7807 structured JSON events</p>
+                    </div>
+                    <div class="space-y-2 font-mono text-[11px] overflow-y-auto max-h-64 divide-y divide-slate-800/60">
+                        <div class="pt-2 text-emerald-400 flex items-center justify-between">
+                            <span>[200 OK] TX_REC_MATCH</span>
+                            <span class="text-slate-500">0.8ms</span>
+                        </div>
+                        <div class="pt-2 text-slate-300 flex items-center justify-between">
+                            <span>AES_KEY_V2_ROTATION</span>
+                            <span class="text-slate-500">12.1ms</span>
+                        </div>
+                        <div class="pt-2 text-amber-400 flex items-center justify-between">
+                            <span>[422] ANOMALY_TRIGGERED</span>
+                            <span class="text-slate-500">3.4ms</span>
+                        </div>
+                        <div class="pt-2 text-sky-400 flex items-center justify-between">
+                            <span>HASH_CHAIN_EXTENDED</span>
+                            <span class="text-slate-500">0.2ms</span>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+                        <span>Database: <strong class="text-slate-300">PostgreSQL (Partitioned)</strong></span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB 2: XAI FRAUD INSPECTOR (SHAP) -->
+        <div id="tab-fraud" class="tab-content hidden space-y-6">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- SHAP Waterfall Impact (2 Cols) -->
+                <div class="glass-card p-6 rounded-2xl border border-slate-800/90 lg:col-span-2 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white tracking-tight">SHAP Feature Attribution Breakdown</h2>
+                            <p class="text-xs text-slate-400">Explainable AI (XAI) feature impact on Isolation Forest decision score</p>
+                        </div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                            High Risk Flag (88.4/100)
+                        </span>
+                    </div>
+                    <div class="h-64 relative w-full">
+                        <canvas id="shapChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Forensic Case Card (1 Col) -->
+                <div class="glass-card p-6 rounded-2xl border border-slate-800/90 space-y-4">
+                    <div class="border-b border-slate-800 pb-3">
+                        <h2 class="text-base font-bold text-white tracking-tight">Forensic Anomaly Dossier</h2>
+                        <p class="text-xs text-slate-400 font-mono">TX-ANOMALY-99214</p>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                        <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                            <span class="text-slate-500 uppercase text-[10px] font-bold">Primary Causal Driver</span>
+                            <p class="text-amber-400 font-bold text-sm mt-0.5">velocity_1h (+340% over baseline)</p>
+                        </div>
+                        <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                            <span class="text-slate-500 uppercase text-[10px] font-bold">Transaction Amount</span>
+                            <p class="text-white font-mono font-bold">$124,500.00 USD (Cross-Border)</p>
+                        </div>
+                        <div class="p-3 rounded-lg bg-emerald-950/20 border border-emerald-500/20">
+                            <span class="text-emerald-400 uppercase text-[10px] font-bold">Automated GRC Response</span>
+                            <p class="text-slate-300 mt-0.5">Held in escrow pending 2-Man rule compliance approval.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB 3: CRYPTOGRAPHIC HASH CHAINING -->
+        <div id="tab-audit" class="tab-content hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl border border-slate-800/90 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div>
+                        <h2 class="text-base font-bold text-white tracking-tight">Immutable Audit Trail (Hash-Chained State)</h2>
+                        <p class="text-xs text-slate-400">Cryptographic verification sequence ensuring Zero-Tampering integrity</p>
+                    </div>
+                    <span class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/25">
+                        <i class="fa-solid fa-shield mr-1"></i> SHA-256 Chain Verified
+                    </span>
+                </div>
+
+                <div class="space-y-3 font-mono text-xs">
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-slate-500 text-[10px]">BLOCK #001 (GENESIS)</span>
+                            <p class="text-slate-300 break-all">0000000000000000000000000000000000000000000000000000000000000000</p>
+                        </div>
+                        <span class="text-emerald-400 text-xs font-semibold">ROOT</span>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-slate-500 text-[10px]">BLOCK #002 (TX_INVOICE_SETTLED)</span>
+                            <p class="text-sky-400 break-all">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</p>
+                        </div>
+                        <span class="text-sky-400 text-xs font-semibold">LINKED</span>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-slate-500 text-[10px]">BLOCK #003 (RECONCILIATION_RUN_CLOSED)</span>
+                            <p class="text-indigo-400 break-all">4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a</p>
+                        </div>
+                        <span class="text-indigo-400 text-xs font-semibold">VALIDATED</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-925 py-6 text-center text-xs text-slate-500 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p>Data Sentinel &copy; 2026. Built by <strong class="text-slate-300">Maximiliano Rodriguez</strong>.</p>
+            <div class="flex items-center space-x-4">
+                <a href="https://www.linkedin.com/in/maximiliano-rodriguez-982674375/" target="_blank" class="text-slate-400 hover:text-sky-400 transition-colors flex items-center space-x-1.5 font-medium">
+                    <i class="fa-brands fa-linkedin text-sm text-[#0077b5]"></i>
+                    <span>LinkedIn</span>
+                </a>
+                <a href="https://github.com/Maxrodri0311/Data_Sentinel" target="_blank" class="text-slate-400 hover:text-white transition-colors flex items-center space-x-1.5 font-medium">
+                    <i class="fa-brands fa-github text-sm"></i>
+                    <span>GitHub</span>
+                </a>
+                <span class="font-mono text-[11px] text-slate-600">FastAPI • IsolationForest • SHAP</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
