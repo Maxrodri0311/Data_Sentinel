@@ -31,7 +31,7 @@ jobs:
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install "pydantic[email]" pydantic-settings fastapi uvicorn sqlalchemy pandas scikit-learn joblib cryptography slowapi python-json-logger pytest pytest-mock
+          pip install "pydantic[email]" pydantic-settings fastapi uvicorn sqlalchemy psycopg2-binary pandas scikit-learn joblib cryptography slowapi python-json-logger pytest pytest-mock
 
       - name: Run Pytest Suite
         env:
