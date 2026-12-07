@@ -1,7 +1,7 @@
 <div align="center">
   
 # 🛡️ Data Sentinel
-### *Enterprise Financial Reconciliation, Cryptographic Auditing & XAI Fraud Detection Engine*
+### *Financial Reconciliation, Cryptographic Auditing & XAI Anomaly Detection Backend*
 
 <br/>
 
@@ -25,7 +25,7 @@
 
 ## 🎯 Overview & Business Value
 
-**Data Sentinel** is an Enterprise-grade financial intelligence and audit containment platform. It automates high-volume ledger vs. invoice reconciliation ($148\text{k+ transactions}$), enforces **application-level Zero-Trust encryption (AES-256-GCM)**, and isolates financial anomalies in real-time ($<4\text{ ms}$) via **Isolation Forest + SHAP Explainable AI (XAI)**.
+**Data Sentinel** is a layered FastAPI backend for financial ledger-vs-invoice reconciliation, application-level cryptographic auditing (**AES-256-GCM** + **SHA-256 hash-chained trail**), and explainable anomaly scoring (**Isolation Forest + SHAP**), backed by PostgreSQL 15, Alembic, Celery, and Redis.
 
 ```mermaid
 flowchart LR
@@ -51,12 +51,19 @@ flowchart LR
 
 ---
 
-## 🏆 Enterprise Architecture Highlights
+## Architecture Highlights
 
 - **Idempotent Multi-Tolerance Reconciliation:** Matches ledger entries with external invoices within a configurable $0.5\%$ variance window without duplicating state.
 - **Application-Level Cryptography:** Sensitive banking records and PII are encrypted with versioned AES-256 keys prior to database ingestion.
 - **Explainable Machine Learning (XAI):** Uses `TreeExplainer` from SHAP to provide natural-language causal narratives for flagged transactions, compliant with regulatory GRC standards.
 - **Immutable State Auditing:** Every financial event generates a cryptographically linked SHA-256 hash chain, guaranteeing zero-tampering auditability.
+
+---
+
+## ⚙️ Local Development vs. Production Notes
+
+- **Event Bus (`app/infrastructure/event_bus.py`):** The Redpanda/Kafka event producer currently runs in **mock/stub mode** for local development, while asynchronous background tasks are wired via Celery + Redis in `docker-compose.yml`.
+- **Encryption Keys (`app/infrastructure/security/encryption.py`):** Includes a fallback AES-256 key and static salt **strictly for local development and unit tests**. Production deployments must supply `ENCRYPTION_KEY` (and managed salts/KMS keys) via environment variables.
 
 ---
 
